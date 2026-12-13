@@ -145,18 +145,31 @@ function viewSubject(id) {
     '<div class="actions"><button class="btn" onclick="app.renameSubject(' + attr(s.id) + ')">✎ Renommer</button><button class="btn" onclick="app.deleteSubject(' + attr(s.id) + ')">🗑</button></div></div>' +
     (p !== null ? '<div class="progress big"><span style="width:' + p + '%"></span></div>' : '') +
     '<div class="section-head"><div class="section-title">Chapitres</div><button class="btn" onclick="app.addChapter(' + attr(s.id) + ')">＋ Chapitre</button></div>' +
-    (s.chapters.length ? '<div class="list">' + s.chapters.map(c => '<div class="row"><div class="main"><b>' + esc(c.name) + '</b><div class="muted small">' +
-      plural(res.filter(r => r.chapterId === c.id).length, 'ressource') + '</div></div>' +
-      '<button class="pill st-' + (c.status || 'todo') + '" onclick="app.cycleStatus(' + attr(s.id) + ',' + attr(c.id) + ')" title="Changer le statut">' + STATUS[c.status || 'todo'].label + '</button>' +
-      '<span class="tools"><button class="icon-btn" onclick="app.renameChapter(' + attr(s.id) + ',' + attr(c.id) + ')">✎</button><button class="icon-btn" onclick="app.deleteChapter(' + attr(s.id) + ',' + attr(c.id) + ')">🗑</button></span></div>').join('') + '</div>'
-      : '<div class="empty">Ajoute les chapitres de ton programme pour suivre ta progression.</div>') +
-    '<div class="section-head"><div class="section-title">Ressources</div><div class="actions"><button class="btn primary" onclick="app.addFiles(' + attr(s.id) + ')">＋ Fichiers</button><button class="btn" onclick="app.addLink(' + attr(s.id) + ')">🔗 Lien</button></div></div>' +
-    (res.length ? '<div class="list">' + res.map(r => {
-      const ch = s.chapters.find(c => c.id === r.chapterId);
-      return '<div class="row clickable" onclick="app.openResource(' + attr(r.id) + ')"><div class="ico">' + (r.kind === 'link' ? '🔗' : fileIcon(r.name)) + '</div><div class="main"><div class="name">' + esc(r.name) + '</div>' +
-        '<div class="muted small">' + (ch ? esc(ch.name) + ' · ' : '') + (r.kind === 'link' ? esc(r.url.replace(/^https?:\/\//, '').slice(0, 50)) : size(r.size || 0)) + '</div></div>' +
-        '<span class="tools"><button class="icon-btn" onclick="event.stopPropagation();app.deleteResource(' + attr(r.id) + ')">🗑</button></span></div>';
-    }).join('') + '</div>' : '<div class="empty">Ajoute tes cours, fiches et PDF : ils sont gardés sur cet appareil, même hors connexion.</div>');
+    // Chaque chapitre est un bloc qui contient SES ressources (repliable)
+    (s.chapters.length ? s.chapters.map(c => {
+      const mine = res.filter(r => r.chapterId === c.id);
+      return '<details class="chapter"' + (CLOSED_CH.has(c.id) ? '' : ' open') + ' ontoggle="app.chapterToggled(' + attr(c.id) + ', this.open)">' +
+        '<summary><span class="caret">▸</span><div class="main"><b>' + esc(c.name) + '</b><div class="muted small">' + plural(mine.length, 'ressource') + '</div></div>' +
+        '<button class="pill st-' + (c.status || 'todo') + '" onclick="event.preventDefault();app.cycleStatus(' + attr(s.id) + ',' + attr(c.id) + ')" title="Changer le statut">' + STATUS[c.status || 'todo'].label + '</button>' +
+        '<span class="tools"><button class="icon-btn" title="Renommer" onclick="event.preventDefault();app.renameChapter(' + attr(s.id) + ',' + attr(c.id) + ')">✎</button>' +
+        '<button class="icon-btn" title="Supprimer" onclick="event.preventDefault();app.deleteChapter(' + attr(s.id) + ',' + attr(c.id) + ')">🗑</button></span></summary>' +
+        '<div class="chapter-body">' + resourceList(s, mine, 'Aucune ressource dans ce chapitre.') +
+        '<div class="actions"><button class="btn primary" onclick="app.addFiles(' + attr(s.id) + ',' + attr(c.id) + ')">＋ Fichiers</button>' +
+        '<button class="btn" onclick="app.addLink(' + attr(s.id) + ',' + attr(c.id) + ')">🔗 Lien</button></div></div></details>';
+    }).join('') : '<div class="empty">Ajoute les chapitres de ton programme : tu pourras ranger tes cours et fiches dans chacun.</div>') +
+    // Ressources qui ne concernent pas un chapitre précis (plan de cours, programme, annales…)
+    '<div class="section-head"><div class="section-title">Ressources générales de la matière</div><div class="actions">' +
+      '<button class="btn" onclick="app.addFiles(' + attr(s.id) + ',\'\')">＋ Fichiers</button><button class="btn" onclick="app.addLink(' + attr(s.id) + ',\'\')">🔗 Lien</button></div></div>' +
+    resourceList(s, res.filter(r => !r.chapterId || !s.chapters.some(c => c.id === r.chapterId)), 'Programme, plan de cours, annales… tout ce qui concerne la matière entière.');
+}
+const CLOSED_CH = new Set();   // chapitres repliés (le temps de la session)
+function resourceList(s, list, emptyText) {
+  if (!list.length) return '<div class="empty small">' + emptyText + '</div>';
+  return '<div class="list">' + list.map(r =>
+    '<div class="row clickable" onclick="app.openResource(' + attr(r.id) + ')"><div class="ico">' + (r.kind === 'link' ? '🔗' : fileIcon(r.name)) + '</div>' +
+    '<div class="main"><div class="name">' + esc(r.name) + '</div><div class="muted small">' + (r.kind === 'link' ? esc(r.url.replace(/^https?:\/\//, '').slice(0, 50)) : size(r.size || 0)) + '</div></div>' +
+    '<span class="tools">' + (s.chapters.length ? '<button class="icon-btn" title="Déplacer vers un autre chapitre" onclick="event.stopPropagation();app.moveResource(' + attr(r.id) + ')">↪</button>' : '') +
+    '<button class="icon-btn" title="Supprimer" onclick="event.stopPropagation();app.deleteResource(' + attr(r.id) + ')">🗑</button></span></div>').join('') + '</div>';
 }
 const fileIcon = n => /\.pdf$/i.test(n) ? '📕' : /\.(docx?|odt)$/i.test(n) ? '📘' : /\.(pptx?|odp)$/i.test(n) ? '📙' : /\.(xlsx?|ods|csv)$/i.test(n) ? '📗' : /\.(png|jpe?g|gif|webp|heic)$/i.test(n) ? '🖼️' : /\.(mp4|mov|m4v)$/i.test(n) ? '🎬' : '📄';
 
@@ -349,22 +362,32 @@ window.app = {
   async deleteChapter(sid, cid) { if (!await confirmBox('Supprimer ce chapitre ?', 'Ses ressources restent dans la matière.')) return; const s = findSubject(sid); s.chapters = s.chapters.filter(c => c.id !== cid); S.resources.forEach(r => { if (r.chapterId === cid) r.chapterId = null; }); save(); render(); },
   cycleStatus(sid, cid) { const c = findSubject(sid).chapters.find(x => x.id === cid); c.status = STATUS_ORDER[(STATUS_ORDER.indexOf(c.status || 'todo') + 1) % 4]; save(); render(); },
 
-  async addFiles(sid) {
-    const s = findSubject(sid);
-    const r = await form({title: 'Ajouter des fichiers', text: 'Ils sont enregistrés sur cet appareil et consultables hors connexion.', fields: [
-      {key: 'files', label: 'Fichiers', type: 'file', multiple: true, required: true},
-      {key: 'chapter', label: 'Chapitre', type: 'select', value: '', options: [['', '— Général —']].concat(s.chapters.map(c => [c.id, c.name]))}], ok: 'Ajouter'});
+  // cid = chapitre où ranger les ressources ('' = ressources générales de la matière)
+  async addFiles(sid, cid) {
+    const s = findSubject(sid), ch = s.chapters.find(c => c.id === cid);
+    const r = await form({title: 'Ajouter des fichiers', text: 'Dans <b>' + esc(ch ? ch.name : 'Ressources générales') + '</b>. Ils sont enregistrés sur cet appareil et consultables hors connexion.',
+      fields: [{key: 'files', label: 'Fichiers', type: 'file', multiple: true, required: true}], ok: 'Ajouter'});
     if (!r || !r.files.length) return;
     toast('Enregistrement…', true);
-    for (const f of r.files) { const fileId = await store.putFile(f); S.resources.push({id: uid('r'), subjectId: sid, chapterId: r.chapter || null, kind: 'file', name: f.name, fileId, size: f.size, type: f.type, added: new Date().toISOString()}); }
-    save(); render(); toast(plural(r.files.length, 'fichier') + ' ajouté' + (r.files.length > 1 ? 's' : '') + ' ✓');
+    for (const f of r.files) { const fileId = await store.putFile(f); S.resources.push({id: uid('r'), subjectId: sid, chapterId: ch ? ch.id : null, kind: 'file', name: f.name, fileId, size: f.size, type: f.type, added: new Date().toISOString()}); }
+    if (ch) CLOSED_CH.delete(ch.id);
+    save(); render(); toast(plural(r.files.length, 'fichier') + ' ajouté' + (r.files.length > 1 ? 's' : '') + ' dans ' + (ch ? ch.name : 'Ressources générales') + ' ✓');
   },
-  async addLink(sid) {
-    const s = findSubject(sid);
-    const r = await form({title: 'Ajouter un lien', fields: [{key: 'url', label: 'Adresse', type: 'url', required: true, placeholder: 'https://…'}, {key: 'name', label: 'Nom', required: true},
-      {key: 'chapter', label: 'Chapitre', type: 'select', value: '', options: [['', '— Général —']].concat(s.chapters.map(c => [c.id, c.name]))}], ok: 'Ajouter'});
-    if (!r) return; S.resources.push({id: uid('r'), subjectId: sid, chapterId: r.chapter || null, kind: 'link', name: r.name, url: r.url, added: new Date().toISOString()}); save(); render();
+  async addLink(sid, cid) {
+    const s = findSubject(sid), ch = s.chapters.find(c => c.id === cid);
+    const r = await form({title: 'Ajouter un lien', text: 'Dans <b>' + esc(ch ? ch.name : 'Ressources générales') + '</b>.',
+      fields: [{key: 'url', label: 'Adresse', type: 'url', required: true, placeholder: 'https://…'}, {key: 'name', label: 'Nom', required: true, placeholder: 'Ex. Vidéo de révision'}], ok: 'Ajouter'});
+    if (!r) return; S.resources.push({id: uid('r'), subjectId: sid, chapterId: ch ? ch.id : null, kind: 'link', name: r.name, url: r.url, added: new Date().toISOString()});
+    if (ch) CLOSED_CH.delete(ch.id);
+    save(); render();
   },
+  async moveResource(id) {
+    const res = S.resources.find(x => x.id === id), s = findSubject(res.subjectId);
+    const r = await form({title: 'Déplacer « ' + res.name + ' »', fields: [{key: 'chapter', label: 'Vers', type: 'select', value: res.chapterId || '',
+      options: s.chapters.map(c => [c.id, c.name]).concat([['', 'Ressources générales de la matière']])}], ok: 'Déplacer'});
+    if (!r) return; res.chapterId = r.chapter || null; if (r.chapter) CLOSED_CH.delete(r.chapter); save(); render(); toast('Déplacé ✓');
+  },
+  chapterToggled(cid, open) { if (open) CLOSED_CH.delete(cid); else CLOSED_CH.add(cid); },
   async openResource(id) {
     const r = S.resources.find(x => x.id === id);
     if (r.kind === 'link') return window.open(r.url, '_blank', 'noopener');
