@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5b86f5"/>
+      <stop offset="1" stop-color="#2848b8"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b3447"/>
+      <stop offset="1" stop-color="#141925"/>
+    </linearGradient>
+    <clipPath id="clip"><rect width="512" height="512" rx="116"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <g clip-path="url(#clip)">
+    <!-- corps -->
+    <ellipse cx="256" cy="372" rx="150" ry="140" fill="url(#body)"/>
+    <!-- ailes -->
+    <ellipse cx="118" cy="370" rx="34" ry="92" transform="rotate(18 118 370)" fill="#141925"/>
+    <ellipse cx="394" cy="370" rx="34" ry="92" transform="rotate(-18 394 370)" fill="#141925"/>
+    <!-- ventre -->
+    <ellipse cx="256" cy="392" rx="100" ry="112" fill="#f6f3ec"/>
+    <!-- tete -->
+    <circle cx="256" cy="226" r="118" fill="url(#body)"/>
+    <!-- masque blanc -->
+    <circle cx="214" cy="236" r="58" fill="#f6f3ec"/>
+    <circle cx="298" cy="236" r="58" fill="#f6f3ec"/>
+    <ellipse cx="256" cy="272" rx="62" ry="44" fill="#f6f3ec"/>
+    <!-- yeux -->
+    <circle cx="216" cy="232" r="17" fill="#141925"/>
+    <circle cx="296" cy="232" r="17" fill="#141925"/>
+    <circle cx="222" cy="226" r="6" fill="#fff"/>
+    <circle cx="302" cy="226" r="6" fill="#fff"/>
+    <!-- lunettes -->
+    <g fill="none" stroke="#e0b13a" stroke-width="9">
+      <circle cx="214" cy="232" r="36"/>
+      <circle cx="298" cy="232" r="36"/>
+      <path d="M250 228 Q256 220 262 228"/>
+    </g>
+    <!-- bec -->
+    <path d="M232 266 Q256 258 280 266 Q268 296 256 300 Q244 296 232 266 Z" fill="#f5a524"/>
+    <!-- livre -->
+    <g transform="rotate(-12 340 410)">
+      <rect x="298" y="362" width="90" height="104" rx="8" fill="#d64545"/>
+      <rect x="306" y="362" width="8" height="104" fill="#a83232"/>
+      <rect x="326" y="384" width="46" height="8" rx="4" fill="#f6f3ec"/>
+      <rect x="326" y="400" width="34" height="8" rx="4" fill="#f6f3ec"/>
+    </g>
+    <!-- pieds -->
+    <ellipse cx="206" cy="500" rx="42" ry="18" fill="#f5a524"/>
+    <ellipse cx="306" cy="500" rx="42" ry="18" fill="#f5a524"/>
+  </g>
+  <!-- toque de diplome -->
+  <path d="M186 118 L326 118 L320 160 Q256 176 192 160 Z" fill="#0f131c"/>
+  <polygon points="256,56 404,108 256,160 108,108" fill="#1a2030"/>
+  <polygon points="256,56 404,108 256,160 108,108" fill="none" stroke="#0b0e15" stroke-width="4"/>
+  <circle cx="256" cy="108" r="9" fill="#f5c542"/>
+  <path d="M256 108 Q330 112 372 128 L372 186" fill="none" stroke="#f5c542" stroke-width="7" stroke-linecap="round"/>
+  <rect x="362" y="180" width="20" height="34" rx="6" fill="#f5c542"/>
+</svg>

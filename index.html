@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr" data-theme="clair">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pengu Desk</title>
+<meta name="description" content="Ton bureau d'étudiant : cours, devoirs, évaluations et emploi du temps au même endroit.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon.ico" sizes="any">
+<!-- iPhone : installation sur l'écran d'accueil, plein écran -->
+<link rel="apple-touch-icon" href="icons/icon-square-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pengu Desk">
+<meta name="theme-color" content="#2f5bd3">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="brand" href="#/"><img src="icons/icon-192.png" alt="" width="28" height="28">Pengu Desk</a>
+    <nav class="tabs" aria-label="Navigation">
+      <a href="#/" data-tab="accueil"><span>🏠</span><em>Accueil</em></a>
+      <a href="#/matieres" data-tab="matieres"><span>📚</span><em>Matières</em></a>
+      <a href="#/edt" data-tab="edt"><span>🗓</span><em>Emploi du temps</em></a>
+      <a href="#/reglages" data-tab="reglages"><span>⚙️</span><em>Réglages</em></a>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside id="side" aria-label="Météo"></aside>
+  <main id="view"><div class="empty">Chargement…</div></main>
+</div>
+<div class="modal-bg" id="modal"><form class="modal" id="modal-form"></form></div>
+<div class="toast" id="toast" role="status"></div>
+<!-- Décor du thème Banquise -->
+<div class="fx" aria-hidden="true">
+  <div class="aurora"></div><div class="snow s1"></div><div class="snow s2"></div>
+  <svg class="floe" viewBox="0 0 1440 150" preserveAspectRatio="xMidYMax slice">
+    <defs><linearGradient id="ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset="1" stop-color="#9fcde6"/></linearGradient></defs>
+    <path d="M0 150 L0 126 Q180 112 360 122 Q470 114 560 120 L620 104 L660 118 Q820 110 980 124 Q1120 114 1240 120 L1290 106 L1330 120 Q1390 116 1440 122 L1440 150 Z" fill="url(#ice)"/>
+  </svg>
+</div>
+<noscript>Pengu Desk a besoin de JavaScript.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
