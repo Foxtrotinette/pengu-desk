@@ -119,6 +119,18 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
 .pill{border:0;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .st-todo{background:var(--surface-2);color:var(--muted)}.st-doing{background:var(--doing-bg);color:var(--doing-fg)}
 .st-revised{background:var(--accent-soft);color:var(--accent)}.st-mastered{background:var(--mastered-bg);color:var(--mastered-fg)}
+/* Chapitre = bloc repliable contenant ses ressources */
+.chapter{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden}
+.chapter summary{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;list-style:none;min-height:56px}
+.chapter summary::-webkit-details-marker{display:none}
+.chapter summary .main{flex:1;min-width:0}
+.chapter .caret{color:var(--muted);transition:transform .15s;font-size:13px}
+.chapter[open] .caret{transform:rotate(90deg)}
+.chapter[open] summary{border-bottom:1px solid var(--border)}
+.chapter-body{padding:12px;background:color-mix(in srgb,var(--surface-2) 45%,transparent)}
+.chapter-body .list{box-shadow:none;margin-bottom:10px}
+.chapter-body .empty{margin-bottom:10px;padding:12px}
+.empty.small{font-size:13.5px;padding:14px}
 .toggle{background:var(--surface);border:1px solid var(--border);border-radius:14px;cursor:pointer;margin-top:10px}
 .toggle input{width:22px;height:22px;accent-color:var(--accent)}
 .check{display:flex;gap:8px;align-items:center;margin:8px 0;font-size:14px}
